@@ -6,6 +6,7 @@ namespace Zif91\Evo2fa;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\UniqueConstraintViolationException;
 use PragmaRX\Google2FA\Google2FA;
 use RuntimeException;
 
@@ -56,9 +57,14 @@ final class Factors
             'blocked_until' => 0,
         ];
         $table = $this->db->table(self::TABLE);
-        return $replace
-            ? $table->where('user_id', $id)->update($values) === 1
-            : $table->insert(['user_id' => $id] + $values);
+        if ($replace) {
+            return $table->where('user_id', $id)->update($values) === 1;
+        }
+        try {
+            return $table->insert(['user_id' => $id] + $values);
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
     }
 
     public function consume(int $id, #[\SensitiveParameter] mixed $code): bool

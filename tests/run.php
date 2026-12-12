@@ -13,6 +13,11 @@ use Zif91\Evo2fa\Factors;
 use Zif91\Evo2fa\ManagerTwoFactorServiceProvider;
 use Zif91\Evo2fa\ProtectedManager;
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 require __DIR__.'/../vendor/autoload.php';
 require __DIR__.'/fixtures.php';
 
@@ -67,6 +72,7 @@ $current = $otp->oathTotp($secret, $now);
 check(!$factors->consume(1, $current), 'unregistered');
 check(!$factors->enroll(1, $secret, 'invalid', false), 'invalid enrollment');
 check($factors->enroll(1, $secret, $previous, false), 'enrollment');
+check(!$factors->enroll(1, $secret, $current, false), 'duplicate enrollment');
 check(!str_contains($db->table('manager_totp')->value('secret'), $secret), 'encrypted at rest');
 check(!$factors->consume(1, $previous), 'enrollment replay');
 
