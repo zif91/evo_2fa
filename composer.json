@@ -1,0 +1,18 @@
+{
+    "name": "zif91/evo-2fa",
+    "description": "Mandatory TOTP for Evolution CMS Community 3.2 Manager",
+    "type": "library",
+    "require": {
+        "php": "^8.3",
+        "ext-sodium": "*",
+        "evocms-services/user-manager": "1.0.27",
+        "illuminate/console": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/events": "^13.0",
+        "illuminate/view": "^13.0",
+        "pragmarx/google2fa": "^9.0"
+    },
+    "autoload": {"psr-4": {"Zif91\\Evo2fa\\": "src/"}},
+    "extra": {"laravel": {"providers": ["Zif91\\Evo2fa\\ManagerTwoFactorServiceProvider"]}},
+    "scripts": {"test": "php tests/run.php"}
+}
